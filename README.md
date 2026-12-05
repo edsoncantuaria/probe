@@ -62,7 +62,7 @@ $ make check    # cargo fmt --check, clippy -D warnings, cargo test --workspace
 
 Refresh the preview GIF and social card: `make preview` (deterministic snapshots, no screen recording).
 
-## What Probe is not
+## What it is not
 
 Not a team platform (no sync, no shared workspaces), not a load tester and not a mock server. It sends one request at a time from your machine and helps you keep that request correct.
 
