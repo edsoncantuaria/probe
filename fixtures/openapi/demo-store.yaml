@@ -1,0 +1,42 @@
+openapi: 3.0.3
+info:
+  title: Demo store (fixture)
+  version: "1.0.0"
+servers:
+  - url: https://api.demo.example.test
+paths:
+  /v1/orders:
+    get:
+      summary: List orders
+      parameters:
+        - name: status
+          in: query
+          required: true
+          example: open
+    post:
+      summary: Create order
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NewOrder"
+  /v1/orders/{orderId}:
+    get:
+      summary: Get one order
+      parameters:
+        - name: orderId
+          in: path
+          example: ord_1001
+components:
+  schemas:
+    NewOrder:
+      type: object
+      properties:
+        customer: { type: string, example: Ana Souza }
+        items:
+          type: array
+          items:
+            type: object
+            properties:
+              sku: { type: string, example: CAFE-250 }
+              qty: { type: integer, example: 2 }

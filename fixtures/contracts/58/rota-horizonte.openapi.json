@@ -1,0 +1,39 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Rota Horizonte dispatch (contract mirrored from epic #58 as of 2026-12-05; replace when the service publishes its OpenAPI)",
+    "version": "0.1.0-draft"
+  },
+  "servers": [{ "url": "http://127.0.0.1:8787" }],
+  "paths": {
+    "/v1/deliveries": {
+      "post": {
+        "summary": "Create a delivery",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": { "id": "dlv_demo_001", "pickup": "Padaria Horizonte", "dropoff": "Rua das Acácias, 120", "courier": null }
+            }
+          }
+        }
+      }
+    },
+    "/v1/deliveries/{deliveryId}": {
+      "get": { "summary": "Get a delivery", "parameters": [{ "name": "deliveryId", "in": "path", "example": "dlv_demo_001" }] }
+    },
+    "/v1/deliveries/{deliveryId}/status": {
+      "patch": {
+        "summary": "Update delivery status",
+        "parameters": [{ "name": "deliveryId", "in": "path", "example": "dlv_demo_001" }],
+        "requestBody": { "content": { "application/json": { "example": { "status": "picked_up", "at": "2026-12-05T10:15:00-03:00" } } } }
+      }
+    },
+    "/v1/couriers/{courierId}/positions": {
+      "post": {
+        "summary": "Send a courier position (batched offline)",
+        "parameters": [{ "name": "courierId", "in": "path", "example": "cur_demo_07" }],
+        "requestBody": { "content": { "application/json": { "example": { "points": [{ "lat": -22.9, "lng": -43.2, "at": "2026-12-05T10:14:30-03:00" }] } } } }
+      }
+    }
+  }
+}

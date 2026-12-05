@@ -1,0 +1,37 @@
+{
+  "info": {
+    "name": "Demo store (fixture)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Orders",
+      "item": [
+        {
+          "name": "List orders",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/v1/orders?status=open" },
+            "header": [{ "key": "Accept", "value": "application/json" }]
+          }
+        },
+        {
+          "name": "Create order",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/v1/orders",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{demoToken}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\"customer\":\"Ana Souza\",\"items\":[{\"sku\":\"CAFE-250\",\"qty\":2}]}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Health",
+      "request": { "method": "GET", "url": "{{baseUrl}}/health" }
+    }
+  ]
+}

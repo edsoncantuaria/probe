@@ -1,0 +1,21 @@
+[package]
+name = "probe-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "Request model, importers/exporters (cURL, Postman, OpenAPI), variables, vault and HTTP transport for Probe."
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+serde_yaml_ng.workspace = true
+thiserror.workspace = true
+ureq.workspace = true
+hmac.workspace = true
+sha2.workspace = true
+base64.workspace = true
+keyring.workspace = true
+
+[dev-dependencies]
+tempfile = "3"

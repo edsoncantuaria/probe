@@ -1,0 +1,57 @@
+{
+  "format": "probe.collection",
+  "version": 1,
+  "collection": {
+    "name": "Integrations platform webhooks (contract mirrored from epic #59, fixture only)",
+    "requests": [
+      {
+        "name": "Receive signed event: delivery.completed",
+        "method": "POST",
+        "url": "{{receiverUrl}}/hooks/probe-demo",
+        "headers": [
+          {
+            "name": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "name": "webhook-id",
+            "value": "msg_demo_0001"
+          },
+          {
+            "name": "webhook-timestamp",
+            "value": "1796450000"
+          },
+          {
+            "name": "webhook-signature",
+            "value": "v1,wTnm2OnW3uNhf3OjaPOS86gpRnzc7ayKKc302Hjww6s="
+          }
+        ],
+        "body": "{\"type\":\"delivery.completed\",\"data\":{\"id\":\"dlv_demo_001\",\"status\":\"delivered\"}}"
+      },
+      {
+        "name": "Receive event with a tampered body (must be rejected)",
+        "method": "POST",
+        "url": "{{receiverUrl}}/hooks/probe-demo",
+        "headers": [
+          {
+            "name": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "name": "webhook-id",
+            "value": "msg_demo_0001"
+          },
+          {
+            "name": "webhook-timestamp",
+            "value": "1796450000"
+          },
+          {
+            "name": "webhook-signature",
+            "value": "v1,wTnm2OnW3uNhf3OjaPOS86gpRnzc7ayKKc302Hjww6s="
+          }
+        ],
+        "body": "{\"type\":\"delivery.completed\",\"data\":{\"id\":\"dlv_demo_001\",\"status\":\"cancelled\"}}"
+      }
+    ]
+  }
+}

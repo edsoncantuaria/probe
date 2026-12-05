@@ -1,0 +1,4 @@
+curl -X POST 'https://api.demo.example.test/v1/orders' \
+  -H 'Content-Type: application/json' \
+  -H 'Authorization: Bearer {{demoToken}}' \
+  --data-raw '{"customer":"Ana Souza","items":[{"sku":"CAFE-250","qty":2}]}'

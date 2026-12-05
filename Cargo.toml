@@ -1,0 +1,28 @@
+# Format: `cargo fmt --all` (checked in CI and `make check`).
+[workspace]
+resolver = "2"
+members = ["crates/probe-core", "crates/probe"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+authors = ["Edson Cantuaria de Azevedo Neto <edsoncantuaria@outlook.com>"]
+
+[workspace.dependencies]
+probe-core = { path = "crates/probe-core" }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+serde_yaml_ng = "0.10"
+thiserror = "2"
+ureq = { version = "3", default-features = false, features = ["rustls", "gzip", "json"] }
+hmac = "0.12"
+sha2 = "0.10"
+base64 = "0.22"
+keyring = { version = "3", default-features = false, features = ["sync-secret-service", "crypto-rust", "windows-native"] }
+
+[profile.dev]
+debug = 0
+
+[profile.dev.package."*"]
+opt-level = 1
