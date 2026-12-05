@@ -238,3 +238,37 @@ fn generate_screenshots() {
         }
     }
 }
+
+/// Frames of the README preview GIF; `scripts/make-preview.sh` assembles them.
+#[test]
+fn generate_preview_frames() {
+    let dir = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../docs/assets/frames");
+    std::fs::create_dir_all(&dir).expect("dir");
+    let mut frame = 0usize;
+    let mut shoot = |app: &App, hold: usize| {
+        let mut ui = config::test_simulator(app.view());
+        let snapshot = ui.snapshot(&app.theme()).expect("snapshot");
+        for _ in 0..hold {
+            let path = dir.join(format!("f{frame:03}"));
+            assert!(snapshot.matches_image(&path).expect("image"));
+            frame += 1;
+        }
+    };
+    let mut app = app();
+    shoot(&app, 8);
+    app.sending = true;
+    for step in 0..12 {
+        app.ping_phase = step as f32 / 12.0;
+        shoot(&app, 1);
+    }
+    app.sending = false;
+    let _ = app.update(Message::Sent(Ok(canned_response())));
+    shoot(&app, 14);
+    let _ = app.update(Message::AskDelete);
+    shoot(&app, 8);
+    let _ = app.update(Message::CancelDelete);
+    let _ = app.update(Message::SetLang(Lang::PtBr));
+    shoot(&app, 10);
+    let _ = app.update(Message::ToggleTheme);
+    shoot(&app, 10);
+}

@@ -1,0 +1,42 @@
+@font-face{font-family:Ubuntu;src:url(fonts/Ubuntu-Regular.ttf);font-weight:400;font-display:swap}
+@font-face{font-family:Ubuntu;src:url(fonts/Ubuntu-Bold.ttf);font-weight:700;font-display:swap}
+@font-face{font-family:"DM Mono";src:url(fonts/DMMono-Regular.ttf);font-display:swap}
+:root{--bg:#0b2a63;--panel:#0f3478;--line:#6e9ae8;--text:#eef5ff;--dim:#b4cbf2;--accent:#fff}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.6 Ubuntu,system-ui,sans-serif;
+  background-image:linear-gradient(var(--panel) 1px,transparent 1px),linear-gradient(90deg,var(--panel) 1px,transparent 1px);background-size:48px 48px}
+.top{display:flex;justify-content:space-between;align-items:center;padding:14px clamp(16px,4vw,48px);border-bottom:1px solid var(--line);background:var(--bg)}
+.mark{font:22px "DM Mono",monospace;letter-spacing:.04em}
+.langs button{font:13px "DM Mono",monospace;color:var(--dim);background:none;border:1px solid transparent;padding:4px 10px;cursor:pointer}
+.langs button[aria-pressed=true]{color:var(--text);border-color:var(--line)}
+.langs button:focus-visible,.send:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+main{max-width:1100px;margin:0 auto;padding:0 clamp(16px,4vw,32px)}
+.hero{padding:clamp(48px,9vw,110px) 0 48px;max-width:760px}
+.callout{font:14px "DM Mono",monospace;color:var(--dim);margin:0 0 12px}
+h1{font-size:clamp(38px,7vw,72px);line-height:1.05;margin:0 0 20px;font-weight:700}
+.lead{font-size:19px;color:var(--dim);margin:0 0 28px;max-width:60ch}
+.send{display:inline-flex;align-items:center;gap:10px;border:0;border-radius:40px;background:var(--accent);color:var(--bg);font:700 18px Ubuntu,sans-serif;padding:8px 34px 8px 10px;cursor:pointer}
+.send:hover{background:var(--text)}
+.ping{width:34px;height:34px;display:block}
+.note{font:13px "DM Mono",monospace;color:var(--dim);margin:14px 0 0;max-width:62ch}
+.plate{margin:24px 0;border:1px solid var(--line);background:var(--panel);padding:10px}
+.plate img{display:block;width:100%;height:auto}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0;margin:48px 0;border:1px solid var(--line);background:var(--bg)}
+.facts div{padding:22px;border-right:1px solid var(--line)}
+.facts div:last-child{border-right:0}
+.facts b{display:block;font:700 56px/1 "DM Mono",monospace}
+.facts span{color:var(--dim);font-size:15px}
+.rows{display:grid;gap:0;margin:48px 0}
+.rows article{display:grid;grid-template-columns:minmax(220px,1fr) 2fr;gap:24px;padding:26px 0;border-top:1px solid var(--line)}
+.rows h2{font-size:22px;margin:0}
+.rows p{margin:0;color:var(--dim)}
+.get{margin:56px 0;padding-bottom:40px}
+.get h2{font-size:28px;margin:0 0 12px}
+pre{font:15px/1.7 "DM Mono",monospace;background:var(--bg);border:1px solid var(--line);padding:18px;overflow:auto}
+footer{padding:28px clamp(16px,4vw,48px);border-top:1px solid var(--line);font:13px "DM Mono",monospace;color:var(--dim);background:var(--bg)}
+.reveal{opacity:0;transform:translateY(14px);transition:opacity .4s ease-out,transform .4s ease-out}
+.reveal.in{opacity:1;transform:none}
+.no-js .reveal{opacity:1;transform:none}
+@media (max-width:720px){.rows article{grid-template-columns:1fr;gap:8px}.facts div{border-right:0;border-bottom:1px solid var(--line)}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.reveal{opacity:1;transform:none;transition:none}}
