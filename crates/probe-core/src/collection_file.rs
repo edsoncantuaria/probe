@@ -15,17 +15,27 @@ struct File {
 }
 
 pub fn export(collection: &Collection) -> Result<String> {
-    let file = File { format: FORMAT.into(), version: VERSION, collection: collection.clone() };
+    let file = File {
+        format: FORMAT.into(),
+        version: VERSION,
+        collection: collection.clone(),
+    };
     Ok(serde_json::to_string_pretty(&file)?)
 }
 
 pub fn import(text: &str) -> Result<Collection> {
     let file: File = serde_json::from_str(text)?;
     if file.format != FORMAT {
-        return Err(Error::Document(format!("expected `{FORMAT}`, found `{}`", file.format)));
+        return Err(Error::Document(format!(
+            "expected `{FORMAT}`, found `{}`",
+            file.format
+        )));
     }
     if file.version > VERSION {
-        return Err(Error::Unsupported(format!("collection version {}", file.version)));
+        return Err(Error::Unsupported(format!(
+            "collection version {}",
+            file.version
+        )));
     }
     Ok(file.collection)
 }
@@ -38,13 +48,17 @@ mod tests {
     #[test]
     fn round_trips() {
         let mut c = Collection::new("c");
-        c.requests.push(Request::new("r", Method::Get, "https://x.test"));
+        c.requests
+            .push(Request::new("r", Method::Get, "https://x.test"));
         assert_eq!(import(&export(&c).expect("export")).expect("import"), c);
     }
 
     #[test]
     fn rejects_foreign_documents_and_newer_versions() {
         assert!(import(r#"{"format":"other","version":1,"collection":{"name":"x"}}"#).is_err());
-        assert!(import(r#"{"format":"probe.collection","version":9,"collection":{"name":"x"}}"#).is_err());
+        assert!(
+            import(r#"{"format":"probe.collection","version":9,"collection":{"name":"x"}}"#)
+                .is_err()
+        );
     }
 }

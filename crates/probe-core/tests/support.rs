@@ -17,7 +17,9 @@ pub fn serve_once(status: u16, body: &'static str) -> Fixture {
     let base_url = format!("http://{}", listener.local_addr().expect("addr"));
     let (sender, received) = channel();
     thread::spawn(move || {
-        let Ok((mut stream, _)) = listener.accept() else { return };
+        let Ok((mut stream, _)) = listener.accept() else {
+            return;
+        };
         let mut raw = Vec::new();
         let mut buffer = [0u8; 4096];
         loop {
@@ -39,10 +41,16 @@ pub fn serve_once(status: u16, body: &'static str) -> Fixture {
 
 fn complete(raw: &[u8]) -> bool {
     let text = String::from_utf8_lossy(raw);
-    let Some((head, body)) = text.split_once("\r\n\r\n") else { return false };
+    let Some((head, body)) = text.split_once("\r\n\r\n") else {
+        return false;
+    };
     let length = head
         .lines()
-        .find_map(|l| l.to_ascii_lowercase().strip_prefix("content-length:").map(|v| v.trim().parse::<usize>().unwrap_or(0)))
+        .find_map(|l| {
+            l.to_ascii_lowercase()
+                .strip_prefix("content-length:")
+                .map(|v| v.trim().parse::<usize>().unwrap_or(0))
+        })
         .unwrap_or(0);
     body.len() >= length
 }

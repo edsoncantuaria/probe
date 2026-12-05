@@ -15,7 +15,9 @@ pub fn send(request: &Request, timeout: Duration) -> Result<Response> {
         .timeout_global(Some(timeout))
         .build()
         .into();
-    let mut builder = ureq::http::Request::builder().method(request.method.as_str()).uri(&request.url);
+    let mut builder = ureq::http::Request::builder()
+        .method(request.method.as_str())
+        .uri(&request.url);
     for header in &request.headers {
         builder = builder.header(&header.name, &header.value);
     }
@@ -23,7 +25,9 @@ pub fn send(request: &Request, timeout: Duration) -> Result<Response> {
         .body(request.body.clone())
         .map_err(|e| Error::Transport(e.to_string()))?;
     let started = Instant::now();
-    let mut response = agent.run(prepared).map_err(|e| Error::Transport(e.to_string()))?;
+    let mut response = agent
+        .run(prepared)
+        .map_err(|e| Error::Transport(e.to_string()))?;
     let status = response.status();
     let headers = response
         .headers()

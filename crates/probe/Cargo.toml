@@ -4,6 +4,18 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 authors.workspace = true
+description = "Probe: a native desktop HTTP client."
+
+[[bin]]
+name = "probe"
+path = "src/main.rs"
 
 [dependencies]
 probe-core.workspace = true
+iced = { version = "0.14", default-features = false, features = ["tiny-skia", "canvas", "advanced", "x11", "wayland", "smol"] }
+serde_json.workspace = true
+
+[dev-dependencies]
+iced_test = "0.14"
+png = "0.4"
+tempfile = "3"

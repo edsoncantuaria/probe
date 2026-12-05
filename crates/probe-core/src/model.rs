@@ -49,6 +49,12 @@ impl Method {
     }
 }
 
+impl std::fmt::Display for Method {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Header {
     pub name: String,
@@ -57,7 +63,10 @@ pub struct Header {
 
 impl Header {
     pub fn new(name: impl Into<String>, value: impl Into<String>) -> Self {
-        Header { name: name.into(), value: value.into() }
+        Header {
+            name: name.into(),
+            value: value.into(),
+        }
     }
 }
 
@@ -100,7 +109,10 @@ pub struct Collection {
 
 impl Collection {
     pub fn new(name: impl Into<String>) -> Self {
-        Collection { name: name.into(), requests: Vec::new() }
+        Collection {
+            name: name.into(),
+            requests: Vec::new(),
+        }
     }
 }
 

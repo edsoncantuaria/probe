@@ -92,11 +92,18 @@ fn take_value<'a>(args: &mut impl Iterator<Item = &'a String>, flag: &str) -> Re
         .ok_or_else(|| Error::Curl(format!("{flag} needs a value")))
 }
 
-fn apply_flag<'a>(flag: &str, args: &mut impl Iterator<Item = &'a String>, parsed: &mut Parsed) -> Result<()> {
+fn apply_flag<'a>(
+    flag: &str,
+    args: &mut impl Iterator<Item = &'a String>,
+    parsed: &mut Parsed,
+) -> Result<()> {
     match flag {
         "-X" | "--request" => {
             let value = take_value(args, flag)?;
-            parsed.method = Some(Method::parse(&value).ok_or_else(|| Error::Curl(format!("unknown method {value}")))?);
+            parsed.method = Some(
+                Method::parse(&value)
+                    .ok_or_else(|| Error::Curl(format!("unknown method {value}")))?,
+            );
         }
         "-H" | "--header" => parsed.headers.push(split_header(&take_value(args, flag)?)?),
         "-d" | "--data" | "--data-raw" | "--data-binary" | "--data-ascii" | "--data-urlencode" => {
@@ -104,15 +111,22 @@ fn apply_flag<'a>(flag: &str, args: &mut impl Iterator<Item = &'a String>, parse
         }
         "--json" => {
             parsed.data.push(take_value(args, flag)?);
-            parsed.headers.push(Header::new("Content-Type", "application/json"));
-            parsed.headers.push(Header::new("Accept", "application/json"));
+            parsed
+                .headers
+                .push(Header::new("Content-Type", "application/json"));
+            parsed
+                .headers
+                .push(Header::new("Accept", "application/json"));
         }
         "-u" | "--user" => parsed.headers.push(basic_auth(&take_value(args, flag)?)),
-        "-A" | "--user-agent" => parsed.headers.push(Header::new("User-Agent", take_value(args, flag)?)),
+        "-A" | "--user-agent" => parsed
+            .headers
+            .push(Header::new("User-Agent", take_value(args, flag)?)),
         "--url" => parsed.url = Some(take_value(args, flag)?),
         // Flags that do not change the request model.
-        "-L" | "--location" | "-s" | "--silent" | "-S" | "--show-error" | "-k" | "--insecure" | "-i"
-        | "--include" | "-v" | "--verbose" | "--compressed" | "-f" | "--fail" | "-g" | "--globoff" => {}
+        "-L" | "--location" | "-s" | "--silent" | "-S" | "--show-error" | "-k" | "--insecure"
+        | "-i" | "--include" | "-v" | "--verbose" | "--compressed" | "-f" | "--fail" | "-g"
+        | "--globoff" => {}
         other => return Err(Error::Curl(format!("unsupported option {other}"))),
     }
     Ok(())
@@ -131,11 +145,15 @@ pub fn parse(command: &str) -> Result<Request> {
             return Err(Error::Curl(format!("unexpected argument {arg}")));
         }
     }
-    let url = parsed.url.ok_or_else(|| Error::Curl("no URL found".into()))?;
+    let url = parsed
+        .url
+        .ok_or_else(|| Error::Curl("no URL found".into()))?;
     let body = parsed.data.join("&");
-    let method = parsed
-        .method
-        .unwrap_or(if body.is_empty() { Method::Get } else { Method::Post });
+    let method = parsed.method.unwrap_or(if body.is_empty() {
+        Method::Get
+    } else {
+        Method::Post
+    });
     let mut request = Request::new(name_from_url(&url), method, url);
     request.headers = parsed.headers;
     request.body = body;
@@ -144,7 +162,10 @@ pub fn parse(command: &str) -> Result<Request> {
 
 fn name_from_url(url: &str) -> String {
     let without_scheme = url.split("://").last().unwrap_or(url);
-    let path = without_scheme.split(['?', '#']).next().unwrap_or(without_scheme);
+    let path = without_scheme
+        .split(['?', '#'])
+        .next()
+        .unwrap_or(without_scheme);
     path.trim_end_matches('/').to_owned()
 }
 
@@ -161,7 +182,10 @@ pub fn export(request: &Request) -> String {
         shell_quote(&request.url)
     )];
     for header in &request.headers {
-        parts.push(format!("  -H {}", shell_quote(&format!("{}: {}", header.name, header.value))));
+        parts.push(format!(
+            "  -H {}",
+            shell_quote(&format!("{}: {}", header.name, header.value))
+        ));
     }
     if !request.body.is_empty() {
         parts.push(format!("  --data-raw {}", shell_quote(&request.body)));
@@ -185,7 +209,8 @@ mod tests {
 
     #[test]
     fn data_implies_post_and_continuations_work() {
-        let r = parse("curl https://api.test/x \\\n  --data-raw 'a=1' \\\n  --data-raw 'b=2'").expect("parse");
+        let r = parse("curl https://api.test/x \\\n  --data-raw 'a=1' \\\n  --data-raw 'b=2'")
+            .expect("parse");
         assert_eq!(r.method, Method::Post);
         assert_eq!(r.body, "a=1&b=2");
     }

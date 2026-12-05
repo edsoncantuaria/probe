@@ -34,7 +34,11 @@ impl EchoServer {
                 }
             }
         });
-        Ok(EchoServer { addr, stop, worker: Some(worker) })
+        Ok(EchoServer {
+            addr,
+            stop,
+            worker: Some(worker),
+        })
     }
 
     pub fn base_url(&self) -> String {
@@ -67,10 +71,16 @@ fn read_request(stream: &mut TcpStream) -> std::io::Result<String> {
 
 fn is_complete(raw: &[u8]) -> bool {
     let text = String::from_utf8_lossy(raw);
-    let Some((head, body)) = text.split_once("\r\n\r\n") else { return false };
+    let Some((head, body)) = text.split_once("\r\n\r\n") else {
+        return false;
+    };
     let length = head
         .lines()
-        .find_map(|l| l.to_ascii_lowercase().strip_prefix("content-length:").map(|v| v.trim().parse::<usize>().unwrap_or(0)))
+        .find_map(|l| {
+            l.to_ascii_lowercase()
+                .strip_prefix("content-length:")
+                .map(|v| v.trim().parse::<usize>().unwrap_or(0))
+        })
         .unwrap_or(0);
     body.len() >= length
 }
@@ -80,12 +90,16 @@ fn handle(mut stream: TcpStream) -> std::io::Result<()> {
     let (head, body) = raw.split_once("\r\n\r\n").unwrap_or((&raw, ""));
     let mut lines = head.lines();
     let mut start = lines.next().unwrap_or_default().split_whitespace();
-    let (method, path) = (start.next().unwrap_or_default(), start.next().unwrap_or_default());
+    let (method, path) = (
+        start.next().unwrap_or_default(),
+        start.next().unwrap_or_default(),
+    );
     let headers: serde_json::Map<String, serde_json::Value> = lines
         .filter_map(|l| l.split_once(':'))
         .map(|(k, v)| (k.trim().to_ascii_lowercase(), json!(v.trim())))
         .collect();
-    let payload = json!({ "method": method, "path": path, "headers": headers, "body": body }).to_string();
+    let payload =
+        json!({ "method": method, "path": path, "headers": headers, "body": body }).to_string();
     let reply = format!(
         "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{payload}",
         payload.len()
@@ -102,7 +116,11 @@ mod tests {
     #[test]
     fn echoes_what_it_received_and_stops_cleanly() {
         let server = EchoServer::start(0).expect("start");
-        let mut request = Request::new("e", Method::Post, format!("{}/items?a=1", server.base_url()));
+        let mut request = Request::new(
+            "e",
+            Method::Post,
+            format!("{}/items?a=1", server.base_url()),
+        );
         request.headers.push(Header::new("X-Demo", "yes"));
         request.body = "{\"k\":1}".into();
         let response = http::send(&request, Duration::from_secs(3)).expect("send");

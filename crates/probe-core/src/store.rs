@@ -46,9 +46,15 @@ impl Workspace {
 
     /// Adds variables that do not exist yet to the active environment (used after imports).
     pub fn ensure_variables(&mut self, wanted: &[Variable]) {
-        let Some(environment) = self.environments.first_mut() else { return };
+        let Some(environment) = self.environments.first_mut() else {
+            return;
+        };
         for variable in wanted {
-            if !environment.variables.iter().any(|v| v.name == variable.name) {
+            if !environment
+                .variables
+                .iter()
+                .any(|v| v.name == variable.name)
+            {
                 environment.variables.push(variable.clone());
             }
         }
@@ -86,24 +92,50 @@ pub fn save(path: &Path, workspace: &Workspace) -> Result<()> {
 
 /// First-run workspace: a demo store, the portfolio contracts and a local-only environment.
 pub fn demo() -> Result<Workspace> {
-    let mut store = crate::postman::import(include_str!("../../../fixtures/postman/demo.postman_collection.json"))?;
+    let mut store = crate::postman::import(include_str!(
+        "../../../fixtures/postman/demo.postman_collection.json"
+    ))?;
     store.name = "Demo store".into();
-    let dispatch = openapi::import(include_str!("../../../fixtures/contracts/58/rota-horizonte.openapi.json"))?;
+    let dispatch = openapi::import(include_str!(
+        "../../../fixtures/contracts/58/rota-horizonte.openapi.json"
+    ))?;
     let mut dispatch_collection = dispatch.collection;
-    dispatch_collection.name = "Rota Horizonte dispatch (#58)".into();
-    let webhooks = collection_file::import(include_str!("../../../fixtures/contracts/59/webhooks.probe.json"))?;
+    dispatch_collection.name = "Dispatch API (#58)".into();
+    let mut webhooks = collection_file::import(include_str!(
+        "../../../fixtures/contracts/59/webhooks.probe.json"
+    ))?;
+    webhooks.name = "Webhooks receiver (#59)".into();
     let local = format!("http://127.0.0.1:{DEMO_PORT}");
     let mut variables = vec![
-        Variable { name: "baseUrl".into(), value: local.clone(), secret: false },
-        Variable { name: "receiverUrl".into(), value: local, secret: false },
-        Variable { name: "demoToken".into(), value: String::new(), secret: true },
+        Variable {
+            name: "baseUrl".into(),
+            value: local.clone(),
+            secret: false,
+        },
+        Variable {
+            name: "receiverUrl".into(),
+            value: local,
+            secret: false,
+        },
+        Variable {
+            name: "demoToken".into(),
+            value: String::new(),
+            secret: true,
+        },
     ];
-    for extra in dispatch.variables.into_iter().filter(|v| v.name != "baseUrl") {
+    for extra in dispatch
+        .variables
+        .into_iter()
+        .filter(|v| v.name != "baseUrl")
+    {
         variables.push(extra);
     }
     Ok(Workspace {
         collections: vec![store, dispatch_collection, webhooks],
-        environments: vec![Environment { name: "demo".into(), variables }],
+        environments: vec![Environment {
+            name: "demo".into(),
+            variables,
+        }],
         history: Vec::new(),
         lang: String::new(),
         dark: true,
@@ -121,11 +153,27 @@ mod tests {
         assert_eq!(ws.collections.len(), 3);
         let env = ws.environment().expect("env");
         for name in ["baseUrl", "receiverUrl"] {
-            let value = &env.variables.iter().find(|v| v.name == name).expect(name).value;
+            let value = &env
+                .variables
+                .iter()
+                .find(|v| v.name == name)
+                .expect(name)
+                .value;
             assert!(value.starts_with("http://127.0.0.1:"), "{name} → {value}");
         }
-        assert!(env.variables.iter().find(|v| v.name == "demoToken").expect("token").secret);
-        assert!(env.variables.iter().filter(|v| v.secret).all(|v| v.value.is_empty()));
+        assert!(
+            env.variables
+                .iter()
+                .find(|v| v.name == "demoToken")
+                .expect("token")
+                .secret
+        );
+        assert!(
+            env.variables
+                .iter()
+                .filter(|v| v.secret)
+                .all(|v| v.value.is_empty())
+        );
     }
 
     #[test]
@@ -134,10 +182,17 @@ mod tests {
         let path = dir.path().join("state.json");
         let mut ws = demo().expect("demo");
         for i in 0..(HISTORY_LIMIT + 5) {
-            ws.record(HistoryEntry { request: Request::new(format!("r{i}"), Method::Get, "http://127.0.0.1/"), status: 200, elapsed_ms: 1 });
+            ws.record(HistoryEntry {
+                request: Request::new(format!("r{i}"), Method::Get, "http://127.0.0.1/"),
+                status: 200,
+                elapsed_ms: 1,
+            });
         }
         assert_eq!(ws.history.len(), HISTORY_LIMIT);
-        assert_eq!(ws.history[0].request.name, format!("r{}", HISTORY_LIMIT + 4));
+        assert_eq!(
+            ws.history[0].request.name,
+            format!("r{}", HISTORY_LIMIT + 4)
+        );
         save(&path, &ws).expect("save");
         assert_eq!(load(&path).expect("load"), ws);
     }
@@ -147,8 +202,16 @@ mod tests {
         let mut ws = demo().expect("demo");
         let before = ws.environment().expect("env").variables.len();
         ws.ensure_variables(&[
-            Variable { name: "baseUrl".into(), value: "other".into(), secret: false },
-            Variable { name: "newOne".into(), value: "1".into(), secret: false },
+            Variable {
+                name: "baseUrl".into(),
+                value: "other".into(),
+                secret: false,
+            },
+            Variable {
+                name: "newOne".into(),
+                value: "1".into(),
+                secret: false,
+            },
         ]);
         assert_eq!(ws.environment().expect("env").variables.len(), before + 1);
     }

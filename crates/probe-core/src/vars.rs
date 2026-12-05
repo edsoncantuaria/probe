@@ -38,7 +38,11 @@ fn lookup(name: &str, env: &Environment, vault: &dyn SecretVault) -> Result<Stri
 }
 
 /// A copy of the request with every variable replaced, ready to be sent.
-pub fn resolve_request(request: &Request, env: &Environment, vault: &dyn SecretVault) -> Result<Request> {
+pub fn resolve_request(
+    request: &Request,
+    env: &Environment,
+    vault: &dyn SecretVault,
+) -> Result<Request> {
     let headers = request
         .headers
         .iter()
@@ -84,8 +88,16 @@ mod tests {
         Environment {
             name: "demo".into(),
             variables: vec![
-                Variable { name: "baseUrl".into(), value: "https://api.example.test".into(), secret: false },
-                Variable { name: "demoToken".into(), value: String::new(), secret: true },
+                Variable {
+                    name: "baseUrl".into(),
+                    value: "https://api.example.test".into(),
+                    secret: false,
+                },
+                Variable {
+                    name: "demoToken".into(),
+                    value: String::new(),
+                    secret: true,
+                },
             ],
         }
     }

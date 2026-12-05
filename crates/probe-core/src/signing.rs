@@ -20,7 +20,9 @@ pub enum Verdict {
 }
 
 fn key(secret: &str) -> Option<Vec<u8>> {
-    STANDARD.decode(secret.strip_prefix("whsec_").unwrap_or(secret)).ok()
+    STANDARD
+        .decode(secret.strip_prefix("whsec_").unwrap_or(secret))
+        .ok()
 }
 
 fn mac(secret: &str, id: &str, timestamp: i64, body: &str) -> Option<Vec<u8>> {
@@ -34,22 +36,38 @@ pub fn sign(secret: &str, id: &str, timestamp: i64, body: &str) -> Option<String
 }
 
 /// `now` is injected so the check is deterministic in tests.
-pub fn verify(secret: &str, id: &str, timestamp: i64, body: &str, header: &str, now: i64) -> Verdict {
+pub fn verify(
+    secret: &str,
+    id: &str,
+    timestamp: i64,
+    body: &str,
+    header: &str,
+    now: i64,
+) -> Verdict {
     if (now - timestamp).abs() > TOLERANCE_SECS {
         return Verdict::Expired;
     }
     let Some(expected) = sign(secret, id, timestamp, body) else {
         return Verdict::BadSecret;
     };
-    let matches = header.split_whitespace().any(|candidate| constant_time_eq(candidate, &expected));
-    if matches { Verdict::Valid } else { Verdict::BadSignature }
+    let matches = header
+        .split_whitespace()
+        .any(|candidate| constant_time_eq(candidate, &expected));
+    if matches {
+        Verdict::Valid
+    } else {
+        Verdict::BadSignature
+    }
 }
 
 fn constant_time_eq(a: &str, b: &str) -> bool {
     if a.len() != b.len() {
         return false;
     }
-    a.bytes().zip(b.bytes()).fold(0u8, |acc, (x, y)| acc | (x ^ y)) == 0
+    a.bytes()
+        .zip(b.bytes())
+        .fold(0u8, |acc, (x, y)| acc | (x ^ y))
+        == 0
 }
 
 #[cfg(test)]
@@ -62,22 +80,37 @@ mod tests {
     #[test]
     fn valid_signature_is_accepted() {
         let header = sign(SECRET, "msg_1", 1_000, "{\"a\":1}").expect("sign");
-        assert_eq!(verify(SECRET, "msg_1", 1_000, "{\"a\":1}", &header, 1_010), Verdict::Valid);
+        assert_eq!(
+            verify(SECRET, "msg_1", 1_000, "{\"a\":1}", &header, 1_010),
+            Verdict::Valid
+        );
     }
 
     #[test]
     fn tampered_body_or_wrong_key_is_rejected() {
         let header = sign(SECRET, "msg_1", 1_000, "{\"a\":1}").expect("sign");
-        assert_eq!(verify(SECRET, "msg_1", 1_000, "{\"a\":2}", &header, 1_010), Verdict::BadSignature);
+        assert_eq!(
+            verify(SECRET, "msg_1", 1_000, "{\"a\":2}", &header, 1_010),
+            Verdict::BadSignature
+        );
         let other = "whsec_b3V0cmEtY2hhdmUtZGUtZml4dHVyYS0wMDAwMDAwMDAwMDA=";
-        assert_eq!(verify(other, "msg_1", 1_000, "{\"a\":1}", &header, 1_010), Verdict::BadSignature);
+        assert_eq!(
+            verify(other, "msg_1", 1_000, "{\"a\":1}", &header, 1_010),
+            Verdict::BadSignature
+        );
     }
 
     #[test]
     fn old_timestamps_expire_and_bad_secrets_are_reported() {
         let header = sign(SECRET, "m", 1_000, "x").expect("sign");
-        assert_eq!(verify(SECRET, "m", 1_000, "x", &header, 1_000 + TOLERANCE_SECS + 1), Verdict::Expired);
-        assert_eq!(verify("not base64!", "m", 1_000, "x", &header, 1_000), Verdict::BadSecret);
+        assert_eq!(
+            verify(SECRET, "m", 1_000, "x", &header, 1_000 + TOLERANCE_SECS + 1),
+            Verdict::Expired
+        );
+        assert_eq!(
+            verify("not base64!", "m", 1_000, "x", &header, 1_000),
+            Verdict::BadSecret
+        );
     }
 
     #[test]

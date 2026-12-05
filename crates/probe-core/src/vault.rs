@@ -19,7 +19,9 @@ pub struct KeyringVault {
 
 impl KeyringVault {
     pub fn new(service: impl Into<String>) -> Self {
-        KeyringVault { service: service.into() }
+        KeyringVault {
+            service: service.into(),
+        }
     }
 
     fn entry(&self, name: &str) -> Result<keyring::Entry> {
@@ -62,7 +64,9 @@ impl SecretVault for MemoryVault {
     }
 
     fn set(&self, name: &str, value: &str) -> Result<()> {
-        self.values.borrow_mut().insert(name.to_owned(), value.to_owned());
+        self.values
+            .borrow_mut()
+            .insert(name.to_owned(), value.to_owned());
         Ok(())
     }
 

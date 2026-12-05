@@ -22,11 +22,16 @@ pub fn import(text: &str) -> Result<Imported> {
     };
     let version = doc["openapi"].as_str().unwrap_or_default();
     if !version.starts_with("3.") {
-        return Err(Error::Unsupported(format!("OpenAPI `{version}` (only 3.x)")));
+        return Err(Error::Unsupported(format!(
+            "OpenAPI `{version}` (only 3.x)"
+        )));
     }
     let mut variables = vec![Variable {
         name: "baseUrl".into(),
-        value: doc["servers"][0]["url"].as_str().unwrap_or("http://localhost:8080").to_owned(),
+        value: doc["servers"][0]["url"]
+            .as_str()
+            .unwrap_or("http://localhost:8080")
+            .to_owned(),
         secret: false,
     }];
     let mut collection = Collection::new(doc["info"]["title"].as_str().unwrap_or("OpenAPI"));
@@ -35,30 +40,59 @@ pub fn import(text: &str) -> Result<Imported> {
         for method in Method::ALL {
             let operation = &item[method.as_str().to_ascii_lowercase()];
             if operation.is_object() {
-                collection.requests.push(operation_request(&doc, path, method, operation, &mut variables));
+                collection.requests.push(operation_request(
+                    &doc,
+                    path,
+                    method,
+                    operation,
+                    &mut variables,
+                ));
             }
         }
     }
-    Ok(Imported { collection, variables })
+    Ok(Imported {
+        collection,
+        variables,
+    })
 }
 
-fn operation_request(doc: &Value, path: &str, method: Method, op: &Value, vars: &mut Vec<Variable>) -> Request {
-    let name = op["summary"].as_str().map_or_else(|| format!("{} {path}", method.as_str()), str::to_owned);
-    let mut request = Request::new(name, method, format!("{{{{baseUrl}}}}{}", path_params(path, op, vars)));
+fn operation_request(
+    doc: &Value,
+    path: &str,
+    method: Method,
+    op: &Value,
+    vars: &mut Vec<Variable>,
+) -> Request {
+    let name = op["summary"]
+        .as_str()
+        .map_or_else(|| format!("{} {path}", method.as_str()), str::to_owned);
+    let mut request = Request::new(
+        name,
+        method,
+        format!("{{{{baseUrl}}}}{}", path_params(path, op, vars)),
+    );
     let query: Vec<String> = op["parameters"]
         .as_array()
         .map(Vec::as_slice)
         .unwrap_or_default()
         .iter()
         .filter(|p| p["in"] == "query" && p["required"].as_bool().unwrap_or(false))
-        .filter_map(|p| Some(format!("{}={}", p["name"].as_str()?, scalar_text(&p["example"])?)))
+        .filter_map(|p| {
+            Some(format!(
+                "{}={}",
+                p["name"].as_str()?,
+                scalar_text(&p["example"])?
+            ))
+        })
         .collect();
     if !query.is_empty() {
         request.url = format!("{}?{}", request.url, query.join("&"));
     }
     if let Some(body) = json_body(doc, op) {
         request.body = serde_json::to_string_pretty(&body).unwrap_or_default();
-        request.headers.push(Header::new("Content-Type", "application/json"));
+        request
+            .headers
+            .push(Header::new("Content-Type", "application/json"));
     }
     request
 }
@@ -68,12 +102,18 @@ fn path_params(path: &str, op: &Value, vars: &mut Vec<Variable>) -> String {
     let mut out = String::new();
     let mut rest = path;
     while let Some(start) = rest.find('{') {
-        let Some(end) = rest[start..].find('}') else { break };
+        let Some(end) = rest[start..].find('}') else {
+            break;
+        };
         let name = &rest[start + 1..start + end];
         out.push_str(&rest[..start]);
         out.push_str(&format!("{{{{{name}}}}}"));
         if !vars.iter().any(|v| v.name == name) {
-            vars.push(Variable { name: name.to_owned(), value: param_example(op, name), secret: false });
+            vars.push(Variable {
+                name: name.to_owned(),
+                value: param_example(op, name),
+                secret: false,
+            });
         }
         rest = &rest[start + end + 1..];
     }
@@ -133,7 +173,11 @@ fn skeleton(doc: &Value, schema: &Value, depth: usize) -> Option<Value> {
             }
             Some(Value::Object(out))
         }
-        "array" => Some(Value::Array(skeleton(doc, &schema["items"], depth + 1).into_iter().collect())),
+        "array" => Some(Value::Array(
+            skeleton(doc, &schema["items"], depth + 1)
+                .into_iter()
+                .collect(),
+        )),
         "string" => Some(json!("string")),
         "integer" | "number" => Some(json!(0)),
         "boolean" => Some(json!(false)),
@@ -151,13 +195,17 @@ pub fn export(collection: &Collection) -> Result<String> {
         match &origin {
             None => origin = Some(base),
             Some(existing) if *existing != base => {
-                return Err(Error::Unsupported("requests with different origins in one OpenAPI export".into()));
+                return Err(Error::Unsupported(
+                    "requests with different origins in one OpenAPI export".into(),
+                ));
             }
             Some(_) => {}
         }
-        let mut operation = json!({ "summary": request.name, "responses": { "default": { "description": "" } } });
+        let mut operation =
+            json!({ "summary": request.name, "responses": { "default": { "description": "" } } });
         if let Ok(example) = serde_json::from_str::<Value>(&request.body) {
-            operation["requestBody"] = json!({ "content": { "application/json": { "example": example } } });
+            operation["requestBody"] =
+                json!({ "content": { "application/json": { "example": example } } });
         }
         let entry = paths.entry(path).or_insert_with(|| json!({}));
         entry[request.method.as_str().to_ascii_lowercase()] = operation;
@@ -174,12 +222,21 @@ pub fn export(collection: &Collection) -> Result<String> {
 fn split_url(url: &str) -> Result<(String, String)> {
     let without_query = url.split(['?', '#']).next().unwrap_or(url);
     let scheme_end = without_query.find("://").map_or(0, |i| i + 3);
-    let path_start = without_query[scheme_end..].find('/').map_or(without_query.len(), |i| scheme_end + i);
+    let path_start = without_query[scheme_end..]
+        .find('/')
+        .map_or(without_query.len(), |i| scheme_end + i);
     let (base, path) = without_query.split_at(path_start);
     if base.is_empty() {
         return Err(Error::Url(url.to_owned()));
     }
-    Ok((base.to_owned(), if path.is_empty() { "/".into() } else { path.to_owned() }))
+    Ok((
+        base.to_owned(),
+        if path.is_empty() {
+            "/".into()
+        } else {
+            path.to_owned()
+        },
+    ))
 }
 
 #[cfg(test)]
@@ -203,21 +260,43 @@ mod tests {
     #[test]
     fn imports_operations_params_and_bodies() {
         let imported = import(SPEC).expect("import");
-        let names: Vec<_> = imported.collection.requests.iter().map(|r| r.name.as_str()).collect();
+        let names: Vec<_> = imported
+            .collection
+            .requests
+            .iter()
+            .map(|r| r.name.as_str())
+            .collect();
         assert_eq!(names, vec!["List pets", "Create pet", "GET /pets/{petId}"]);
-        assert_eq!(imported.collection.requests[0].url, "{{baseUrl}}/pets?limit=10");
-        assert_eq!(imported.collection.requests[2].url, "{{baseUrl}}/pets/{{petId}}");
-        let body: Value = serde_json::from_str(&imported.collection.requests[1].body).expect("json");
+        assert_eq!(
+            imported.collection.requests[0].url,
+            "{{baseUrl}}/pets?limit=10"
+        );
+        assert_eq!(
+            imported.collection.requests[2].url,
+            "{{baseUrl}}/pets/{{petId}}"
+        );
+        let body: Value =
+            serde_json::from_str(&imported.collection.requests[1].body).expect("json");
         assert_eq!(body, json!({"name": "string", "age": 3}));
         assert_eq!(imported.variables[0].value, "https://pets.example.test/v1");
-        assert_eq!(imported.variables.iter().find(|v| v.name == "petId").map(|v| v.value.as_str()), Some("p-1"));
+        assert_eq!(
+            imported
+                .variables
+                .iter()
+                .find(|v| v.name == "petId")
+                .map(|v| v.value.as_str()),
+            Some("p-1")
+        );
     }
 
     #[test]
     fn accepts_yaml_and_rejects_other_versions() {
         let yaml = "openapi: 3.1.0\ninfo: {title: Y, version: '1'}\npaths:\n  /a:\n    get: {summary: A}\n";
         assert_eq!(import(yaml).expect("yaml").collection.requests.len(), 1);
-        assert!(matches!(import(r#"{"swagger":"2.0"}"#), Err(Error::Unsupported(_))));
+        assert!(matches!(
+            import(r#"{"swagger":"2.0"}"#),
+            Err(Error::Unsupported(_))
+        ));
     }
 
     #[test]
@@ -226,12 +305,20 @@ mod tests {
         let mut post = Request::new("Create", Method::Post, "https://api.test/items");
         post.body = "{\"a\":1}".into();
         c.requests.push(post);
-        c.requests.push(Request::new("List", Method::Get, "https://api.test/items?x=1"));
+        c.requests.push(Request::new(
+            "List",
+            Method::Get,
+            "https://api.test/items?x=1",
+        ));
         let out: Value = serde_json::from_str(&export(&c).expect("export")).expect("json");
         assert_eq!(out["servers"][0]["url"], "https://api.test");
-        assert_eq!(out["paths"]["/items"]["post"]["requestBody"]["content"]["application/json"]["example"], json!({"a":1}));
+        assert_eq!(
+            out["paths"]["/items"]["post"]["requestBody"]["content"]["application/json"]["example"],
+            json!({"a":1})
+        );
         assert_eq!(out["paths"]["/items"]["get"]["summary"], "List");
-        c.requests.push(Request::new("Other", Method::Get, "https://other.test/x"));
+        c.requests
+            .push(Request::new("Other", Method::Get, "https://other.test/x"));
         assert!(export(&c).is_err());
     }
 }

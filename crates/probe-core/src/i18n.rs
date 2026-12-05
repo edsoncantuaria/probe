@@ -124,14 +124,17 @@ texts! {
     ErrUnsupported => ["Not supported: {detail}", "Sem suporte: {detail}", "No compatible: {detail}"],
     ErrCurl => ["Invalid cURL: {detail}", "cURL inválido: {detail}", "cURL no válido: {detail}"],
     ErrIo => ["File error: {detail}", "Erro de arquivo: {detail}", "Error de archivo: {detail}"],
+    DeleteTitle => ["Remove this request?", "Remover este pedido?", "¿Quitar esta petición?"],
+    DeleteBody => ["It leaves the collection. Its history entries stay. This cannot be undone.", "Ele sai da coleção. As entradas do histórico continuam. Não dá para desfazer.", "Sale de la colección. Las entradas del historial se mantienen. No se puede deshacer."],
+    Cancel => ["Cancel", "Cancelar", "Cancelar"],
     CollectionName => ["Collection", "Coleção", "Colección"],
 }
 
 /// Replaces `{key}` placeholders in a translated text.
 pub fn fill(text: &str, values: &[(&str, &str)]) -> String {
-    values
-        .iter()
-        .fold(text.to_owned(), |acc, (key, value)| acc.replace(&format!("{{{key}}}"), value))
+    values.iter().fold(text.to_owned(), |acc, (key, value)| {
+        acc.replace(&format!("{{{key}}}"), value)
+    })
 }
 
 #[cfg(test)]
@@ -149,11 +152,26 @@ mod tests {
 
     #[test]
     fn portuguese_and_spanish_are_not_copies_of_english_where_they_should_not_be() {
-        let same_everywhere = [Key::Url, Key::Status, Key::ImportPostman, Key::ImportOpenApi, Key::ExportOpenApi, Key::VarValue, Key::CopyCurl, Key::ImportCurlButton, Key::Send, Key::Import, Key::Export, Key::Variables];
+        let same_everywhere = [
+            Key::Url,
+            Key::Status,
+            Key::ImportPostman,
+            Key::ImportOpenApi,
+            Key::ExportOpenApi,
+            Key::VarValue,
+            Key::CopyCurl,
+            Key::ImportCurlButton,
+            Key::Send,
+            Key::Import,
+            Key::Export,
+            Key::Variables,
+        ];
         let untranslated = Key::ALL
             .iter()
             .filter(|k| !same_everywhere.contains(k))
-            .filter(|k| t(Lang::En, **k) == t(Lang::PtBr, **k) || t(Lang::En, **k) == t(Lang::Es, **k))
+            .filter(|k| {
+                t(Lang::En, **k) == t(Lang::PtBr, **k) || t(Lang::En, **k) == t(Lang::Es, **k)
+            })
             .count();
         assert_eq!(untranslated, 0);
     }
@@ -161,7 +179,9 @@ mod tests {
     #[test]
     fn placeholders_survive_in_every_language() {
         for lang in Lang::ALL {
-            assert!(t(lang, Key::Imported).contains("{n}") && t(lang, Key::Imported).contains("{name}"));
+            assert!(
+                t(lang, Key::Imported).contains("{n}") && t(lang, Key::Imported).contains("{name}")
+            );
             assert!(t(lang, Key::ErrUndefinedVariable).contains("{name}"));
         }
         assert_eq!(fill("a {x} b", &[("x", "1")]), "a 1 b");
