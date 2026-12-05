@@ -20,7 +20,7 @@ $ cargo run --release -p probe
 
 La primera ejecución abre un workspace de demostración (una tienda, el contrato de la API de despacho y un receptor de webhooks). Pulsa **Iniciar servidor de eco local**, elige una petición y pulsa **Enviar**: la demostración solo llega a `127.0.0.1:8787`.
 
-Verificar la compilación:
+Salida esperada al verificar la compilación:
 
 ```console
 $ cargo test --workspace
@@ -57,6 +57,10 @@ $ make check    # cargo fmt --check, clippy -D warnings, cargo test --workspace
 ```
 
 Actualizar el GIF y la tarjeta social: `make preview` (capturas deterministas, sin grabar pantalla).
+
+## Qué no es Probe
+
+No es una plataforma de equipos (sin sincronización ni workspaces compartidos), ni una prueba de carga, ni un servidor de mocks. Envía una petición a la vez desde tu máquina y ayuda a mantenerla correcta.
 
 ## Límites
 

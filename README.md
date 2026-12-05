@@ -2,6 +2,8 @@
 
 English · [Português](README.pt-BR.md) · [Español](README.es.md)
 
+![Probe, Blueprint theme](docs/screenshots/hero.png)
+
 A native desktop HTTP client for people who send one request at a time and want to keep it right. Import cURL, Postman and OpenAPI, keep secrets in the OS keychain, sign webhooks, and export a request as a test. No account, no cloud, no telemetry.
 
 ![Probe: sending a request, the response, the removal dialog, Portuguese and the Daylight theme](docs/assets/preview.gif)
@@ -22,7 +24,7 @@ $ cargo run --release -p probe
 
 First run opens a demo workspace (a store, the dispatch API contract and a webhooks receiver). Press **Start local echo server**, pick a request and press **Send**: the demo only reaches `127.0.0.1:8787`.
 
-Verify the build:
+Expected output when verifying the build:
 
 ```console
 $ cargo test --workspace
@@ -59,6 +61,10 @@ $ make check    # cargo fmt --check, clippy -D warnings, cargo test --workspace
 ```
 
 Refresh the preview GIF and social card: `make preview` (deterministic snapshots, no screen recording).
+
+## What Probe is not
+
+Not a team platform (no sync, no shared workspaces), not a load tester and not a mock server. It sends one request at a time from your machine and helps you keep that request correct.
 
 ## Layout
 
