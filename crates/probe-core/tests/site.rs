@@ -12,7 +12,11 @@ fn site(file: &str) -> String {
 }
 
 fn keys(html: &str) -> Vec<String> {
-    html.split("data-i18n=\"").skip(1).filter_map(|rest| rest.split('"').next()).map(str::to_owned).collect()
+    html.split("data-i18n=\"")
+        .skip(1)
+        .filter_map(|rest| rest.split('"').next())
+        .map(str::to_owned)
+        .collect()
 }
 
 #[test]
@@ -34,8 +38,15 @@ fn images_exist_and_every_image_has_alt_text() {
     let html = site("index.html");
     for tag in html.split("<img ").skip(1) {
         let tag = tag.split('>').next().expect("tag");
-        assert!(tag.contains("alt=\"") && !tag.contains("alt=\"\""), "img without alt: {tag}");
-        let src = tag.split("src=\"").nth(1).and_then(|s| s.split('"').next()).expect("src");
+        assert!(
+            tag.contains("alt=\"") && !tag.contains("alt=\"\""),
+            "img without alt: {tag}"
+        );
+        let src = tag
+            .split("src=\"")
+            .nth(1)
+            .and_then(|s| s.split('"').next())
+            .expect("src");
         assert!(site_dir().join(src).exists(), "{src}");
     }
     assert!(site_dir().join("og.png").exists());

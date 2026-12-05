@@ -20,4 +20,4 @@
 
 ## Size check (2026-12-05)
 
-Largest production files: `openapi.rs` 324 lines, `theme.rs` 283, `curl.rs` 242; no `unwrap` outside tests; clippy `-D warnings` clean.
+Largest production files: `theme.rs` 283, `curl.rs` 242, `openapi.rs` 245 (export split into `openapi_export.rs`); no `unwrap` outside tests; clippy `-D warnings` clean.

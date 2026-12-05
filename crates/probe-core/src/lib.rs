@@ -9,6 +9,7 @@ pub mod http;
 pub mod i18n;
 pub mod model;
 pub mod openapi;
+mod openapi_export;
 pub mod postman;
 pub mod pretty;
 pub mod signing;
